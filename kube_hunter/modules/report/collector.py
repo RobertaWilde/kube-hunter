@@ -11,6 +11,7 @@ from kube_hunter.core.events.types import (
     HuntStarted,
     ReportDispatched,
 )
+from kube_hunter.modules.report.severity import recalculate_all
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,10 @@ class SendFullReport:
 
     def execute(self):
         config = get_config()
+        # Unified severity recalculation pass: every reporter consumes the same
+        # environment-context adjusted severity computed once, before output.
+        with vulnerabilities_lock:
+            recalculate_all(vulnerabilities)
         report = config.reporter.get_report(statistics=config.statistics, mapping=config.mapping)
         config.dispatcher.dispatch(report)
         handler.publish_event(ReportDispatched())

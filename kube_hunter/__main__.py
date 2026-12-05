@@ -17,6 +17,7 @@ args = parse_args(add_args_hook=pm.hook.parser_add_arguments)
 config = Config(
     active=args.active,
     cidr=args.cidr,
+    context_file=args.context_file,
     include_patched_versions=args.include_patched_versions,
     interface=args.interface,
     log_file=args.log_file,
@@ -35,6 +36,11 @@ config = Config(
 )
 setup_logger(args.log, args.log_file)
 set_config(config)
+
+if config.context_file:
+    from kube_hunter.modules.report.severity import load_context_file
+
+    load_context_file(config.context_file)
 
 # Running all other registered plugins before execution
 pm.hook.load_plugin(args=args)

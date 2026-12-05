@@ -141,6 +141,15 @@ def parser_add_arguments(parser):
         "In the case of a crash try lowering the thread count",
     )
 
+    parser.add_argument(
+        "--context-file",
+        type=str,
+        default=None,
+        help="Path to a JSON file describing environment context factors (public exposure, "
+        "high-privilege subjects, persistence) and manual severity overrides used to "
+        "recalculate finding severities before the report is produced",
+    )
+
 
 def parse_args(add_args_hook):
     """

@@ -142,6 +142,17 @@ Available dispatch methods are:
     * KUBEHUNTER_HTTP_DISPATCH_URL (defaults to: https://localhost)
     * KUBEHUNTER_HTTP_DISPATCH_METHOD (defaults to: POST)
 
+### Environment-context severity recalculation
+The same finding can carry a different risk depending on whether the affected
+surface is publicly exposed, a high-privilege subject is available, or
+persistence exists. Provide environment context and manual severity overrides
+with `--context-file` and kube-hunter recalculates every finding's severity in
+a single pass before the report is produced, adding a
+"finding -> context factors -> final severity" table while keeping all
+original report fields unchanged. See
+[docs/severity-context.md](docs/severity-context.md) for the file format,
+programmatic API and boundary behavior.
+
 
 ## Advanced Usage
 ### Azure Quick Scanning 

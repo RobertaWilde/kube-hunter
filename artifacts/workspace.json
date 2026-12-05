@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid68145",
+  "B": "/home/dev/feedback/uid68145",
+  "sha": "a383af52eaa2ef26ed2ff52ed2020a8161c45a40",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "aquasecurity",
+    "repo": "kube-hunter",
+    "sha": "a383af52eaa2ef26ed2ff52ed2020a8161c45a40"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "kube-hunter",
+    "cloneUrl": "https://github.com/RobertaWilde/kube-hunter.git"
+  },
+  "at": "2026-12-05T00:52:46.436Z"
+}

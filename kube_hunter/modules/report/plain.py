@@ -1,6 +1,7 @@
 from prettytable import ALL, PrettyTable
 
 from kube_hunter.modules.report.base import BaseReporter, BASE_KB_LINK
+from kube_hunter.modules.report.severity import FACTOR_LABELS, CONTEXT_FACTORS
 from kube_hunter.modules.report.collector import (
     services,
     vulnerabilities,
@@ -11,6 +12,7 @@ from kube_hunter.modules.report.collector import (
 
 EVIDENCE_PREVIEW = 100
 MAX_TABLE_WIDTH = 20
+SEVERITY_PREVIEW = 60
 
 
 class PlainReporter(BaseReporter):
@@ -32,6 +34,7 @@ class PlainReporter(BaseReporter):
                 output += self.services_table()
                 if vulnerabilities_len:
                     output += self.vulns_table()
+                    output += self.context_severity_table()
                 else:
                     output += "\nNo vulnerabilities were found"
                 if statistics:
@@ -42,6 +45,7 @@ class PlainReporter(BaseReporter):
         else:
             if vulnerabilities_len:
                 output += self.vulns_table()
+                output += self.context_severity_table()
             output += "\nKube Hunter couldn't find any clusters"
         return output
 
@@ -116,6 +120,55 @@ class PlainReporter(BaseReporter):
             "For further information about a vulnerability, search its ID in: \n"
             f"{BASE_KB_LINK}\n{vuln_table}\n"
         )
+
+    @staticmethod
+    def _format_factors(context_factors):
+        rendered_environments = []
+        for environment in context_factors:
+            factor_text = ", ".join(
+                f"{FACTOR_LABELS[factor]}={environment['factors'][factor]}" for factor in CONTEXT_FACTORS
+            )
+            rendered_environments.append(f"{environment['environment']} ({factor_text})")
+        rendered = " | ".join(rendered_environments)
+        if len(rendered) > SEVERITY_PREVIEW:
+            rendered = rendered[:SEVERITY_PREVIEW] + "..."
+        return rendered
+
+    def context_severity_table(self):
+        """Finding -> context factors -> final severity table."""
+        column_names = [
+            "ID",
+            "Vulnerability",
+            "Location",
+            "Base Severity",
+            "Context Factors",
+            "Final Severity",
+            "Basis",
+        ]
+        severity_table = PrettyTable(column_names, hrules=ALL)
+        severity_table.align = "l"
+        severity_table.max_width = MAX_TABLE_WIDTH
+        severity_table.sortby = "Final Severity"
+        severity_table.reversesort = True
+        severity_table.padding_width = 1
+        severity_table.header_style = "upper"
+
+        for row in self.get_contextual_severities():
+            basis = row["basis"]
+            if len(basis) > SEVERITY_PREVIEW:
+                basis = basis[:SEVERITY_PREVIEW] + "..."
+            severity_table.add_row(
+                [
+                    row["vid"],
+                    row["vulnerability"],
+                    row["location"],
+                    row["base_severity"],
+                    self._format_factors(row["context_factors"]),
+                    row["final_severity"],
+                    basis,
+                ]
+            )
+        return f"\nContextual Severities (recalculated from environment context)\n{severity_table}\n"
 
     def hunters_table(self):
         column_names = ["Name", "Description", "Vulnerabilities"]

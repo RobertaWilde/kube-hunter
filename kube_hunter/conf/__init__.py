@@ -12,6 +12,7 @@ class Config:
     It contains the following fields:
     - active: Enable active hunters
     - cidr: Network subnets to scan
+    - context_file: JSON file with environment contexts and manual severity overrides
     - dispatcher: Dispatcher object
     - include_patched_version: Include patches in version comparison
     - interface: Interface scanning mode
@@ -31,6 +32,7 @@ class Config:
 
     active: bool = False
     cidr: Optional[str] = None
+    context_file: Optional[str] = None
     dispatcher: Optional[Any] = None
     include_patched_versions: bool = False
     interface: bool = False
